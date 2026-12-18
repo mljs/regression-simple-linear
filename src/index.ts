@@ -117,21 +117,25 @@ function regress(x: NumberArray, y: NumberArray) {
   let xSum = 0;
   let ySum = 0;
 
-  let xSquared = 0;
-  let xY = 0;
-
   for (let i = 0; i < n; i++) {
     xSum += x[i];
     ySum += y[i];
-    xSquared += x[i] * x[i];
-    xY += x[i] * y[i];
   }
 
-  const numerator = n * xY - xSum * ySum;
+  // Center before multiplying to avoid cancellation for large offsets.
+  const xMean = xSum / n;
+  const yMean = ySum / n;
+  let xSquared = 0;
+  let xY = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = x[i] - xMean;
+    xSquared += dx * dx;
+    xY += dx * (y[i] - yMean);
+  }
 
-  const slope = numerator / (n * xSquared - xSum * xSum);
+  const slope = xY / xSquared;
   return {
     slope,
-    intercept: (1 / n) * ySum - slope * (1 / n) * xSum,
+    intercept: yMean - slope * xMean,
   };
 }

@@ -125,3 +125,10 @@ describe('Simple Linear Regression', () => {
     expect(() => SLR.load({})).toThrow(/^not a SLR model$/);
   });
 });
+
+it('fits a slope when x values share a large offset', () => {
+  const offset = 1e12;
+  const model = new SLR([offset, offset + 1, offset + 2], [1, 3, 5]);
+  expect(model.slope).toBe(2);
+  expect(model.predict(offset + 3)).toBe(7);
+});
